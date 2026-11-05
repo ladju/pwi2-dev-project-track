@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://pwi2-plant4-erp.local/sitemap.xml
