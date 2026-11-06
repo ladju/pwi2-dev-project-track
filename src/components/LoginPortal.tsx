@@ -307,6 +307,21 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
                         </option>
                       ))}
                   </optgroup>
+                  <optgroup
+                    label={
+                      lang === 'id'
+                        ? 'Akses Auditor / Tamu (Hanya Lihat)'
+                        : 'Guest / Auditor Access (View Only)'
+                    }
+                  >
+                    {availableRoles
+                      .filter((r) => r.role === 'viewer')
+                      .map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.title}: {r.name} ({r.badgeId})
+                        </option>
+                      ))}
+                  </optgroup>
                 </select>
                 <ChevronDown
                   className={`w-4 h-4 absolute right-3.5 top-3.5 pointer-events-none ${
@@ -323,6 +338,10 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
                   ? isLight
                     ? 'bg-amber-50/70 border-amber-200 text-slate-800'
                     : 'bg-amber-950/20 border-amber-800/60 text-slate-200'
+                  : selectedRole.role === 'viewer'
+                  ? isLight
+                    ? 'bg-sky-50/70 border-sky-200 text-slate-800'
+                    : 'bg-sky-950/20 border-sky-800/60 text-slate-200'
                   : isLight
                   ? 'bg-emerald-50/70 border-emerald-200 text-slate-800'
                   : 'bg-emerald-950/20 border-emerald-800/60 text-slate-200'
@@ -334,6 +353,8 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
                   className={`font-mono text-[11px] font-bold px-2 py-0.5 rounded ${
                     selectedRole.role === 'admin'
                       ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                      : selectedRole.role === 'viewer'
+                      ? 'bg-sky-500/20 text-sky-400 border border-sky-500/30'
                       : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
                   }`}
                 >
@@ -350,6 +371,16 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
                   {lang === 'id'
                     ? 'Akses penuh: Dapat mengimpor Line Sheet (.xlsx), mengubah BOM, dan memindahkan proyek di semua 6 proses.'
                     : 'Full access: Import Line Sheets (.xlsx), edit BOM materials, and advance styles across all 6 processes.'}
+                </p>
+              ) : selectedRole.role === 'viewer' ? (
+                <p
+                  className={`text-[11px] leading-relaxed ${
+                    isLight ? 'text-slate-600' : 'text-slate-400'
+                  }`}
+                >
+                  {lang === 'id'
+                    ? 'Akses hanya-lihat (Auditor / Tamu): Melihat beban workshop, jalur kritis, dan mencetak laporan audit PDF. Tidak dapat mengubah data atau melakukan serah-terima.'
+                    : 'View-only access (Auditor / Guest): Inspect live workshop load, critical path alerts, BOM materials, and export PDF audit reports. Edits and station hand-offs are disabled.'}
                 </p>
               ) : (
                 <div

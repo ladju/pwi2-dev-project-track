@@ -509,4 +509,35 @@ test('advanceProjectDevelopmentStage enforces mandatory FST Gate and resets 6-pr
   assert.equal(advanced.updatedProject.fstTest?.status, 'passed');
 });
 
+test('viewer role is strictly view-only: blocked from process handoffs and stage changes without requiring PIN', () => {
+  const viewerUser: UserRoleSession = {
+    id: 'role-viewer',
+    role: 'viewer',
+    name: 'Factory Auditor',
+    badgeId: 'AUD-001',
+    title: 'Guest / Auditor (View Only)',
+  };
+
+  // 1. PIN check: Viewer bypasses admin PIN check
+  const pinCheck = validateAdminPin('', 'viewer');
+  assert.equal(pinCheck.valid, true);
+
+  // 2. Process advancement: Strictly forbidden for viewer
+  const processCheck = canAdvanceProjectProcess(viewerUser, 'cutting');
+  assert.equal(processCheck.allowed, false);
+  assert.match(processCheck.reason, /View-only auditor access cannot perform station hand-offs/i);
+
+  // 3. Stage advancement: Strictly forbidden for viewer
+  const sampleProject = {
+    id: 'proj-viewer-test',
+    currentStage: 'gtm_1',
+    orderVolumePairs: 10,
+    fstTest: { status: 'passed' },
+  } as unknown as FootwearProject;
+
+  const stageCheck = canAdvanceDevelopmentStage(sampleProject, 'gtm_2', viewerUser);
+  assert.equal(stageCheck.allowed, false);
+  assert.match(stageCheck.reason, /View-only auditor access cannot advance development stages/i);
+});
+
 

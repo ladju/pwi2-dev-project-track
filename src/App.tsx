@@ -1,4 +1,5 @@
-import React, { useState, useMemo, useEffect, Suspense, lazy } from 'react';
+import React, { useState, useMemo, useEffect, useRef, Suspense, lazy } from 'react';
+import { lanSyncManager, SyncConnectionStatus } from './utils/syncClient';
 import { initialProjects } from './data/mockProjects';
 import { initialOvertimeSchedules } from './data/mockOvertime';
 import { 
@@ -146,8 +147,22 @@ export default function App() {
     if (!editingStationPicKey) return null;
     return processPICs.find((p) => p.processKey === editingStationPicKey) || null;
   }, [editingStationPicKey, processPICs]);
+  const isUrlReadOnly = useMemo(() => {
+    if (typeof window === 'undefined') return false;
+    const params = new URLSearchParams(window.location.search);
+    return params.get('mode') === 'readonly' || params.get('readonly') === 'true';
+  }, []);
+
   const [handoffLogs, setHandoffLogs] = useState<ProcessHandoffLog[]>(initialProcessHandoffLogs);
-  const [currentUserRoleId, setCurrentUserRoleId] = useState<string>('role-admin');
+  const [currentUserRoleId, setCurrentUserRoleId] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('mode') === 'readonly' || params.get('readonly') === 'true') {
+        return 'role-viewer';
+      }
+    }
+    return 'role-admin';
+  });
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(true);
 
   const [adminProfile, setAdminProfile] = useState<AdminProfileData>(() => {
@@ -174,6 +189,13 @@ export default function App() {
       badgeId: adminProfile.badgeId || 'ADM-001',
       title: adminProfile.title || 'Super Admin',
     };
+    const viewerSession: UserRoleSession = {
+      id: 'role-viewer',
+      role: 'viewer',
+      name: 'Factory Auditor',
+      badgeId: 'AUD-001',
+      title: 'Guest / Auditor (View Only)',
+    };
     const picSessions: UserRoleSession[] = processPICs.map((pic) => ({
       id: `role-pic-${pic.processKey}`,
       role: 'process_pic',
@@ -182,12 +204,96 @@ export default function App() {
       badgeId: pic.badgeId,
       title: `PIC ${pic.stepNumber}: ${pic.processName}`,
     }));
-    return [adminSession, ...picSessions];
+    return [adminSession, viewerSession, ...picSessions];
   }, [processPICs, adminProfile]);
 
   const currentUser = useMemo(() => {
     return availableRoles.find((r) => r.id === currentUserRoleId) || availableRoles[0];
   }, [availableRoles, currentUserRoleId]);
+
+  // Live Multi-Device LAN Sync State & Listeners
+  const [syncStatus, setSyncStatus] = useState<{
+    status: SyncConnectionStatus;
+    lastSyncTime: number;
+  }>({
+    status: 'syncing',
+    lastSyncTime: 0,
+  });
+  const isInitialHydratedRef = useRef(false);
+
+  useEffect(() => {
+    // 1. Initial hydration from central factory database on host machine
+    lanSyncManager.fetchInitialState().then((centralState) => {
+      if (centralState) {
+        setProjects(centralState.projects);
+        setHandoffLogs(centralState.handoffLogs);
+        if (centralState.processPICs && centralState.processPICs.length > 0) {
+          setProcessPICs(centralState.processPICs);
+        }
+        if (centralState.overtimeSchedules && centralState.overtimeSchedules.length > 0) {
+          setOvertimeSchedules(centralState.overtimeSchedules);
+        }
+      }
+      isInitialHydratedRef.current = true;
+    });
+
+    // 2. Real-time updates subscription from other factory tablets/workstations
+    const unsubscribeRemote = lanSyncManager.subscribeRemoteUpdate((remote) => {
+      setProjects(remote.projects);
+      setHandoffLogs(remote.handoffLogs);
+      if (remote.processPICs && remote.processPICs.length > 0) {
+        setProcessPICs(remote.processPICs);
+      }
+      if (remote.overtimeSchedules && remote.overtimeSchedules.length > 0) {
+        setOvertimeSchedules(remote.overtimeSchedules);
+      }
+    });
+
+    // 3. Sync connection status listener
+    const unsubscribeStatus = lanSyncManager.subscribeStatus((status, lastSyncTime) => {
+      setSyncStatus({ status, lastSyncTime });
+    });
+
+    // 4. Polling timer across local Wi-Fi / LAN interface
+    lanSyncManager.startPolling(3500);
+
+    return () => {
+      unsubscribeRemote();
+      unsubscribeStatus();
+      lanSyncManager.stopPolling();
+    };
+  }, []);
+
+  // 5. Automatic debounced push on mutations for authorized operators and admins
+  useEffect(() => {
+    if (!isInitialHydratedRef.current) return;
+    if (currentUser.role === 'viewer') return;
+
+    lanSyncManager.schedulePush(
+      {
+        projects,
+        handoffLogs,
+        processPICs,
+        overtimeSchedules,
+      },
+      currentUser.name || currentUser.title,
+      800
+    );
+  }, [projects, handoffLogs, processPICs, overtimeSchedules, currentUser]);
+
+  const handleManualSync = async () => {
+    const centralState = await lanSyncManager.fetchInitialState();
+    if (centralState) {
+      setProjects(centralState.projects);
+      setHandoffLogs(centralState.handoffLogs);
+      if (centralState.processPICs && centralState.processPICs.length > 0) {
+        setProcessPICs(centralState.processPICs);
+      }
+      if (centralState.overtimeSchedules && centralState.overtimeSchedules.length > 0) {
+        setOvertimeSchedules(centralState.overtimeSchedules);
+      }
+    }
+  };
 
   // Modals & Sub-states
   const [addMaterialOpen, setAddMaterialOpen] = useState(false);
@@ -900,6 +1006,9 @@ export default function App() {
         processPICs={processPICs}
         onLogout={() => setIsAuthenticated(false)}
         onOpenEditAdminProfile={() => setEditAdminProfileOpen(true)}
+        isUrlReadOnly={isUrlReadOnly}
+        syncStatus={syncStatus}
+        onManualSync={handleManualSync}
       />
 
       {/* Critical Path Alerts Strip (shown to Super Admin on style/sourcing views) */}
@@ -933,8 +1042,12 @@ export default function App() {
               onInspectProject={(id) => handleOpenStyleDrawer(id, 'overview')}
               showAnalytics={showAnalyticsInLoad}
               onToggleAnalytics={() => setShowAnalyticsInLoad((prev) => !prev)}
-              onOpenPasteImage={(p) => setPasteImageProject(p)}
-              onEditStationPic={(key) => setEditingStationPicKey(key)}
+              onOpenPasteImage={(p) => {
+                if (canPerformAdminAction(currentUser)) setPasteImageProject(p);
+              }}
+              onEditStationPic={(key) => {
+                if (canPerformAdminAction(currentUser)) setEditingStationPicKey(key);
+              }}
             />
 
             {showAnalyticsInLoad && (
@@ -1127,8 +1240,12 @@ export default function App() {
         onAddComment={handleAddComment}
         onUpdateSampleDecision={handleUpdateSampleDecision}
         onToggleCompleteMilestone={handleToggleCompleteMilestone}
-        onUpdateProjectImage={handleUpdateProjectImage}
-        onOpenPasteImage={(p) => setPasteImageProject(p)}
+        onUpdateProjectImage={(projId, img) => {
+          if (canPerformAdminAction(currentUser)) handleUpdateProjectImage(projId, img);
+        }}
+        onOpenPasteImage={(p) => {
+          if (canPerformAdminAction(currentUser)) setPasteImageProject(p);
+        }}
       />
 
       <CreateProjectModal

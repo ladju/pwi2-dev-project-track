@@ -256,13 +256,15 @@ export const MaterialSourcingTable: React.FC<MaterialSourcingTableProps> = ({
                     {/* Physical Test Compliance */}
                     <td className="py-3 px-3 text-center">
                       <button
+                        disabled={!isAdmin}
                         onClick={() => {
+                          if (!isAdmin) return;
                           const nextStatus: ComplianceTestStatus = 
                             item.testStatus === 'passed' ? 'in_testing' : item.testStatus === 'in_testing' ? 'failed' : 'passed';
                           onUpdateTestStatus(item.id, nextStatus);
                         }}
-                        title="Click to toggle test status: passed -> in_testing -> failed"
-                        className={`inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium border cursor-pointer ${
+                        title={isAdmin ? "Click to toggle test status: passed -> in_testing -> failed" : "Locked: Admin only"}
+                        className={`inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium border ${isAdmin ? 'cursor-pointer' : 'cursor-default opacity-85'} ${
                           item.testStatus === 'passed'
                             ? 'bg-emerald-950/30 text-emerald-300 border-emerald-800/60'
                             : item.testStatus === 'failed'
@@ -279,9 +281,16 @@ export const MaterialSourcingTable: React.FC<MaterialSourcingTableProps> = ({
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-2">
                         <select
+                          disabled={!isAdmin}
                           value={item.sourcingStatus}
-                          onChange={(e) => onUpdateSourcingStatus(item.id, e.target.value as SourcingStatus)}
-                          className={`bg-slate-950 text-[11px] font-mono border rounded px-2 py-1 cursor-pointer outline-none ${
+                          onChange={(e) => {
+                            if (!isAdmin) return;
+                            onUpdateSourcingStatus(item.id, e.target.value as SourcingStatus);
+                          }}
+                          aria-label={`Sourcing status for ${item.materialName}`}
+                          className={`bg-slate-950 text-[11px] font-mono border rounded px-2 py-1 outline-none ${
+                            !isAdmin ? 'cursor-not-allowed opacity-85' : 'cursor-pointer'
+                          } ${
                             item.sourcingStatus === 'bulk_delivered'
                               ? 'border-emerald-700 text-emerald-300'
                               : item.sourcingStatus === 'delayed'

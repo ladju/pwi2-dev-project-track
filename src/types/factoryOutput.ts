@@ -72,7 +72,7 @@ export interface ProcessPIC {
 
 export interface UserRoleSession {
   id: string;
-  role: 'admin' | 'process_pic';
+  role: 'admin' | 'process_pic' | 'viewer';
   name: string;
   badgeId: string;
   processKey?: FactoryProcessKey;

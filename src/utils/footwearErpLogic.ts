@@ -1117,6 +1117,15 @@ export function canAdvanceDevelopmentStage(
   isAdminOverride: boolean;
   reason: string;
 } {
+  if (user.role === 'viewer') {
+    return {
+      allowed: false,
+      requiresFstApproval: false,
+      isAdminOverride: false,
+      reason: 'View-only auditor access cannot advance development stages.',
+    };
+  }
+
   if (project.currentStage === targetStage) {
     return {
       allowed: true,
@@ -1308,6 +1317,15 @@ export function canAdvanceProjectProcess(
       nextProcess: 'completed',
       requiredPicName: 'Completed',
       reason: 'All 6 manufacturing processes are already completed for this project.',
+    };
+  }
+
+  if (user.role === 'viewer') {
+    return {
+      allowed: false,
+      nextProcess: getNextProcess(projectCurrentProcess, options),
+      requiredPicName: 'Auditor (Locked)',
+      reason: 'View-only auditor access cannot perform station hand-offs.',
     };
   }
 
@@ -1571,7 +1589,7 @@ export const ADMIN_PIN_CODE = '1234';
 
 export function validateAdminPin(
   pinInput: string,
-  role: 'admin' | 'process_pic' = 'admin'
+  role: 'admin' | 'process_pic' | 'viewer' = 'admin'
 ): { valid: boolean; error?: string } {
   if (role !== 'admin') {
     return { valid: true };

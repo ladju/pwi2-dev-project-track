@@ -239,13 +239,15 @@ export const StageBoardView: React.FC<StageBoardViewProps> = ({
               </button>
             </div>
 
-            <button
-              onClick={onOpenCreateProject}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors shadow-sm"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>New Project</span>
-            </button>
+            {isAdmin && (
+              <button
+                onClick={onOpenCreateProject}
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors shadow-sm"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>New Project</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -471,36 +473,42 @@ export const StageBoardView: React.FC<StageBoardViewProps> = ({
                             <span className="text-[10px] text-slate-500 font-mono">
                               Stage ({formatPairsCount(project.orderVolumePairs)} prs):
                             </span>
-                            <select
-                              value={project.currentStage}
-                              onClick={(e) => e.stopPropagation()}
-                              onChange={(e) => {
-                                e.stopPropagation();
-                                const targetStage = e.target.value as DevelopmentStage;
-                                const check = canAdvanceDevelopmentStage(project, targetStage, currentUser);
-                                if (!check.allowed) {
-                                  setPendingFstStagePrompt({
-                                    project,
-                                    targetStage,
-                                    reason: check.reason,
-                                  });
-                                  return;
-                                }
-                                onUpdateProjectStage(project.id, targetStage);
-                                setPendingFstStagePrompt(null);
-                              }}
-                              aria-label={`Change stage for ${project.name}`}
-                              className="bg-slate-900 border border-slate-700/80 text-[10px] font-mono rounded px-1.5 py-0.5 text-slate-300 hover:text-white outline-none cursor-pointer"
-                            >
-                              <option value="gtm_1">1. GTM 1</option>
-                              <option value="gtm_2">2. GTM 2</option>
-                              <option value="line_confirm">3. Line Confirm</option>
-                              <option value="reline_confirm">4. Reline Confirm</option>
-                              <option value="salesman_sample">5. SS Sample</option>
-                              <option value="production_confirm">6. Prod. Confirm</option>
-                              <option value="fsc">7. FSC</option>
-                              <option value="xtr">8. XTR (Workshop)</option>
-                            </select>
+                            {currentUser.role === 'viewer' ? (
+                              <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+                                {stageIndex >= 0 ? `${stageIndex + 1}. ${stage.shortCode}` : project.currentStage}
+                              </span>
+                            ) : (
+                              <select
+                                value={project.currentStage}
+                                onClick={(e) => e.stopPropagation()}
+                                onChange={(e) => {
+                                  e.stopPropagation();
+                                  const targetStage = e.target.value as DevelopmentStage;
+                                  const check = canAdvanceDevelopmentStage(project, targetStage, currentUser);
+                                  if (!check.allowed) {
+                                    setPendingFstStagePrompt({
+                                      project,
+                                      targetStage,
+                                      reason: check.reason,
+                                    });
+                                    return;
+                                  }
+                                  onUpdateProjectStage(project.id, targetStage);
+                                  setPendingFstStagePrompt(null);
+                                }}
+                                aria-label={`Change stage for ${project.name}`}
+                                className="bg-slate-900 border border-slate-700/80 text-[10px] font-mono rounded px-1.5 py-0.5 text-slate-300 hover:text-white outline-none cursor-pointer"
+                              >
+                                <option value="gtm_1">1. GTM 1</option>
+                                <option value="gtm_2">2. GTM 2</option>
+                                <option value="line_confirm">3. Line Confirm</option>
+                                <option value="reline_confirm">4. Reline Confirm</option>
+                                <option value="salesman_sample">5. SS Sample</option>
+                                <option value="production_confirm">6. Prod. Confirm</option>
+                                <option value="fsc">7. FSC</option>
+                                <option value="xtr">8. XTR (Workshop)</option>
+                              </select>
+                            )}
                           </div>
 
                           {pendingFstStagePrompt?.project.id === project.id && (
