@@ -33,6 +33,7 @@ import {
   formatPairsCount
 } from './utils/footwearErpLogic';
 import { formatWibDateTime } from './utils/dateUtils';
+import { WifiOff } from 'lucide-react';
 
 import { Navbar, ErpNavTab } from './components/Navbar';
 import { LoginPortal } from './components/LoginPortal';
@@ -1350,6 +1351,38 @@ export default function App() {
           lang={language}
           theme={theme}
         />
+      )}
+
+      {/* Offline Wi-Fi Drop Banner & Auto-Reconnection Indicator */}
+      {syncStatus.status === 'offline' && (
+        <aside
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-50 p-3.5 rounded-2xl bg-amber-950/95 border border-amber-600/70 text-amber-200 shadow-2xl backdrop-blur-md flex items-center justify-between gap-3 animate-fade-in"
+        >
+          <div className="flex items-center gap-2.5">
+            <span className="relative flex h-2.5 w-2.5 shrink-0">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
+            </span>
+            <div className="text-xs">
+              <div className="font-bold text-amber-100 flex items-center gap-1.5">
+                <WifiOff className="w-3.5 h-3.5 text-amber-400" />
+                <span>Wi-Fi Offline (Cached View)</span>
+              </div>
+              <p className="text-[11px] text-amber-300/80 mt-0.5">
+                Auto-reconnecting to central factory host (10.102.33.68)...
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={handleManualSync}
+            className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-[11px] font-mono font-bold text-amber-200 cursor-pointer shrink-0 transition-colors"
+          >
+            Retry Now
+          </button>
+        </aside>
       )}
       </Suspense>
 
