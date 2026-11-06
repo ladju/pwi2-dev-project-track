@@ -95,6 +95,9 @@ const EditStationPicModal = lazy(() =>
 const EditAdminProfileModal = lazy(() =>
   import('./components/EditAdminProfileModal').then((m) => ({ default: m.EditAdminProfileModal }))
 );
+const ConnectMobileModal = lazy(() =>
+  import('./components/ConnectMobileModal').then((m) => ({ default: m.ConnectMobileModal }))
+);
 import type { AdminProfileData } from './components/EditAdminProfileModal';
 import { FactoryProcessKey, ProcessOutputMetric, ProcessPIC, UserRoleSession, ProcessHandoffLog } from './types/factoryOutput';
 import { initialProcessMetrics, initialProcessPICs, initialProcessHandoffLogs } from './data/mockFactoryOutput';
@@ -306,6 +309,7 @@ export default function App() {
   const [overtimeSchedules, setOvertimeSchedules] = useState<OvertimeRecord[]>(initialOvertimeSchedules);
   const [importExcelOpen, setImportExcelOpen] = useState(false);
   const [overtimeScheduleOpen, setOvertimeScheduleOpen] = useState(false);
+  const [connectMobileOpen, setConnectMobileOpen] = useState(false);
 
   // Factory Process Output & WIP Metrics: 100% derived from each style's pair quantity (orderVolumePairs)
   const [baseProcessMetrics, setBaseProcessMetrics] = useState<ProcessOutputMetric[]>(initialProcessMetrics);
@@ -1009,6 +1013,7 @@ export default function App() {
         isUrlReadOnly={isUrlReadOnly}
         syncStatus={syncStatus}
         onManualSync={handleManualSync}
+        onOpenConnectMobile={() => setConnectMobileOpen(true)}
       />
 
       {/* Critical Path Alerts Strip (shown to Super Admin on style/sourcing views) */}
@@ -1333,6 +1338,15 @@ export default function App() {
           adminProfile={adminProfile}
           onClose={() => setEditAdminProfileOpen(false)}
           onSave={handleUpdateAdminProfile}
+          lang={language}
+          theme={theme}
+        />
+      )}
+      {/* Connect Mobile / Tablet QR Code Modal */}
+      {connectMobileOpen && (
+        <ConnectMobileModal
+          isOpen={connectMobileOpen}
+          onClose={() => setConnectMobileOpen(false)}
           lang={language}
           theme={theme}
         />

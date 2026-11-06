@@ -36,7 +36,8 @@ import {
   Pencil,
   UserCheck,
   Lock,
-  LogOut
+  LogOut,
+  QrCode
 } from 'lucide-react';
 
 export type ErpNavTab =
@@ -82,6 +83,7 @@ interface NavbarProps {
   isUrlReadOnly?: boolean;
   syncStatus?: { status: 'synced' | 'syncing' | 'offline'; lastSyncTime: number };
   onManualSync?: () => void;
+  onOpenConnectMobile?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -115,6 +117,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   isUrlReadOnly = false,
   syncStatus,
   onManualSync,
+  onOpenConnectMobile,
 }) => {
   const t = translations[lang];
   const isLight = theme === 'light';
@@ -570,10 +573,28 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className={`h-6 w-px hidden sm:block ${isLight ? 'bg-slate-300' : 'bg-slate-800'}`} />
 
           {/* ==============================================================
-              TOP RIGHT CORNER: Language Switcher & Day/Night Theme Mode
+              TOP RIGHT CORNER: Language Switcher & Day/Night Theme Mode & QR Mobile Connect
               Positioned clearly at the top right as requested by user.
              ============================================================== */}
           <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-900 p-1 rounded-lg border border-slate-200 dark:border-slate-800 shadow-xs">
+            {/* Mobile / Tablet QR Code Connect */}
+            {onOpenConnectMobile && (
+              <button
+                type="button"
+                onClick={onOpenConnectMobile}
+                title={lang === 'id' ? 'Buka Kode QR untuk Tablet / HP' : 'Scan QR Code for Tablet / Phone'}
+                aria-label="Connect Tablet or Phone via QR Code"
+                className={`flex items-center gap-1 px-2 py-1 rounded text-xs font-mono font-bold transition-all cursor-pointer ${
+                  isLight 
+                    ? 'bg-white text-sky-700 shadow-xs hover:text-sky-900' 
+                    : 'bg-slate-800 text-sky-300 shadow-xs hover:text-white'
+                }`}
+              >
+                <QrCode className="w-3.5 h-3.5 text-sky-400" />
+                <span className="hidden sm:inline">QR</span>
+              </button>
+            )}
+
             {/* Language Switcher */}
             {onToggleLanguage && (
               <button
