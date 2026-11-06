@@ -475,7 +475,7 @@ export const StageBoardView: React.FC<StageBoardViewProps> = ({
                             </span>
                             {currentUser.role === 'viewer' ? (
                               <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
-                                {stageIndex >= 0 ? `${stageIndex + 1}. ${stage.shortCode}` : project.currentStage}
+                                {stage.number}. {stage.shortLabel}
                               </span>
                             ) : (
                               <select

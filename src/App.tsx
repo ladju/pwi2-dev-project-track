@@ -158,6 +158,7 @@ export default function App() {
   }, []);
 
   const [handoffLogs, setHandoffLogs] = useState<ProcessHandoffLog[]>(initialProcessHandoffLogs);
+  const [overtimeSchedules, setOvertimeSchedules] = useState<OvertimeRecord[]>(initialOvertimeSchedules);
   const [currentUserRoleId, setCurrentUserRoleId] = useState<string>(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -307,7 +308,6 @@ export default function App() {
   const [simulatorOpen, setSimulatorOpen] = useState(false);
   const [simulatedDelayDays, setSimulatedDelayDays] = useState(0);
   const [dismissedAlertIds, setDismissedAlertIds] = useState<string[]>([]);
-  const [overtimeSchedules, setOvertimeSchedules] = useState<OvertimeRecord[]>(initialOvertimeSchedules);
   const [importExcelOpen, setImportExcelOpen] = useState(false);
   const [overtimeScheduleOpen, setOvertimeScheduleOpen] = useState(false);
   const [connectMobileOpen, setConnectMobileOpen] = useState(false);
@@ -503,7 +503,7 @@ export default function App() {
       closedWithShortfall: handoffResult.closedWithShortfall,
       authorizedByName: currentUser.name,
       authorizedByBadge: currentUser.badgeId,
-      authorizedRole: currentUser.role,
+      authorizedRole: currentUser.role === 'admin' ? 'admin' : 'process_pic',
       notes: notes?.trim() ? `${notes.trim()}${halfPairBadge}${shortfallBadge}` : defaultNote,
     };
     setHandoffLogs((prev) => [newLog, ...prev]);
