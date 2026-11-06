@@ -33,6 +33,7 @@ import {
   CheckCircle2,
   FileText,
   ShieldCheck,
+  Pencil,
   UserCheck,
   Lock,
   LogOut
@@ -77,6 +78,7 @@ interface NavbarProps {
   onSelectUserRole: (roleId: string) => void;
   processPICs: ProcessPIC[];
   onLogout?: () => void;
+  onOpenEditAdminProfile?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -106,6 +108,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   availableRoles,
   onSelectUserRole,
   onLogout,
+  onOpenEditAdminProfile,
 }) => {
   const t = translations[lang];
   const isLight = theme === 'light';
@@ -447,6 +450,17 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </option>
               ))}
             </select>
+            {isAdmin && onOpenEditAdminProfile && (
+              <button
+                type="button"
+                onClick={onOpenEditAdminProfile}
+                title={lang === 'id' ? 'Edit Nama & Profil Super Admin' : 'Edit Super Admin Name & Profile'}
+                aria-label={lang === 'id' ? 'Edit Nama & Profil Super Admin' : 'Edit Super Admin Name & Profile'}
+                className="p-1 rounded text-amber-500 hover:text-amber-400 hover:bg-amber-500/20 transition-colors cursor-pointer shrink-0"
+              >
+                <Pencil className="w-3 h-3" />
+              </button>
+            )}
             {onLogout && (
               <button
                 onClick={onLogout}
@@ -664,6 +678,23 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <Clock className="w-3.5 h-3.5 text-amber-500" />
                 <span>OT: {overtimeHeadcount}</span>
               </button>
+
+              {onOpenEditAdminProfile && (
+                <button
+                  type="button"
+                  onClick={onOpenEditAdminProfile}
+                  title={lang === 'id' ? 'Edit Profil Super Admin' : 'Edit Super Admin Profile'}
+                  aria-label="Edit Super Admin Profile"
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs font-mono font-semibold transition-all cursor-pointer ${
+                    isLight
+                      ? 'bg-amber-50 hover:bg-amber-100/70 border-amber-300 text-amber-950'
+                      : 'bg-amber-950/40 hover:bg-amber-950/60 border-amber-700/70 text-amber-300'
+                  }`}
+                >
+                  <Pencil className="w-3 h-3 text-amber-500" />
+                  <span>{lang === 'id' ? 'Edit Admin' : 'Edit Admin'}</span>
+                </button>
+              )}
             </div>
           )}
         </div>

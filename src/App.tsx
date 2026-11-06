@@ -91,6 +91,10 @@ const PasteImageModal = lazy(() =>
 const EditStationPicModal = lazy(() =>
   import('./components/EditStationPicModal').then((m) => ({ default: m.EditStationPicModal }))
 );
+const EditAdminProfileModal = lazy(() =>
+  import('./components/EditAdminProfileModal').then((m) => ({ default: m.EditAdminProfileModal }))
+);
+import type { AdminProfileData } from './components/EditAdminProfileModal';
 import { FactoryProcessKey, ProcessOutputMetric, ProcessPIC, UserRoleSession, ProcessHandoffLog } from './types/factoryOutput';
 import { initialProcessMetrics, initialProcessPICs, initialProcessHandoffLogs } from './data/mockFactoryOutput';
 import { Language, ThemeMode } from './utils/i18n';
@@ -146,13 +150,29 @@ export default function App() {
   const [currentUserRoleId, setCurrentUserRoleId] = useState<string>('role-admin');
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(true);
 
+  const [adminProfile, setAdminProfile] = useState<AdminProfileData>(() => {
+    try {
+      const stored = localStorage.getItem('pwi2_admin_profile');
+      if (stored) return JSON.parse(stored);
+    } catch {
+      // ignore
+    }
+    return {
+      name: 'Rizky Pratama',
+      badgeId: 'ADM-001',
+      title: 'Super Admin',
+      department: 'Commercialization & Development Engineering',
+    };
+  });
+  const [editAdminProfileOpen, setEditAdminProfileOpen] = useState(false);
+
   const availableRoles: UserRoleSession[] = useMemo(() => {
     const adminSession: UserRoleSession = {
       id: 'role-admin',
       role: 'admin',
-      name: 'Rizky Pratama',
-      badgeId: 'ADM-001',
-      title: 'Super Admin',
+      name: adminProfile.name || 'Rizky Pratama',
+      badgeId: adminProfile.badgeId || 'ADM-001',
+      title: adminProfile.title || 'Super Admin',
     };
     const picSessions: UserRoleSession[] = processPICs.map((pic) => ({
       id: `role-pic-${pic.processKey}`,
@@ -163,7 +183,7 @@ export default function App() {
       title: `PIC ${pic.stepNumber}: ${pic.processName}`,
     }));
     return [adminSession, ...picSessions];
-  }, [processPICs]);
+  }, [processPICs, adminProfile]);
 
   const currentUser = useMemo(() => {
     return availableRoles.find((r) => r.id === currentUserRoleId) || availableRoles[0];
@@ -480,6 +500,15 @@ export default function App() {
           : m
       )
     );
+  };
+
+  const handleUpdateAdminProfile = (updated: AdminProfileData) => {
+    setAdminProfile(updated);
+    try {
+      localStorage.setItem('pwi2_admin_profile', JSON.stringify(updated));
+    } catch (err) {
+      console.warn('Failed to save admin profile to localStorage:', err);
+    }
   };
 
   // Add new project to the portfolio
@@ -870,6 +899,7 @@ export default function App() {
         }}
         processPICs={processPICs}
         onLogout={() => setIsAuthenticated(false)}
+        onOpenEditAdminProfile={() => setEditAdminProfileOpen(true)}
       />
 
       {/* Critical Path Alerts Strip (shown to Super Admin on style/sourcing views) */}
@@ -1175,6 +1205,19 @@ export default function App() {
             handleUpdateProcessPIC(updated);
             setEditingStationPicKey(null);
           }}
+        />
+      )}
+
+      {/* Edit Super Admin Profile Modal */}
+      {editAdminProfileOpen && (
+        <EditAdminProfileModal
+          isOpen={editAdminProfileOpen}
+          currentUser={currentUser}
+          adminProfile={adminProfile}
+          onClose={() => setEditAdminProfileOpen(false)}
+          onSave={handleUpdateAdminProfile}
+          lang={language}
+          theme={theme}
         />
       )}
       </Suspense>
