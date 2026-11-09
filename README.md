@@ -1,4 +1,4 @@
-# PT Parkland World Indonesia 2 (Plant 04 Serang)
+# BRIAN (DEV PROJECT TRACKING)
 ## Footwear Development Project Track & Commercialization ERP
 
 An enterprise commercialization and production tracking system built for footwear manufacturing operations at PT Parkland World Indonesia 2. Manages 540+ footwear development styles across 8 development stages (GTM 1 through XTR) and 6 shop-floor workstations with real-time multi-device local network synchronization.
@@ -89,4 +89,3 @@ npm run build
 
 ## Confidentiality Notice
 
-This software and its bundled footwear line sheets contain proprietary development data for PT Parkland World Indonesia 2. All data must remain on internal factory premises. Do not make this repository public or deploy to unauthenticated public cloud hosting.
