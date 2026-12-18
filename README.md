@@ -1,7 +1,7 @@
 # BRIAN (DEV PROJECT TRACKING)
 ## Footwear Development Project Track & Commercialization ERP
 
-An enterprise commercialization and production tracking system built for footwear manufacturing operations at PT Parkland World Indonesia 2. Manages 540+ footwear development styles across 8 development stages (GTM 1 through XTR) and 6 shop-floor workstations with real-time multi-device local network synchronization.
+An enterprise commercialization and production tracking system built for footwear manufacturing operations. Manages 540+ footwear development styles across 8 development stages (GTM 1 through XTR) and 6 shop-floor workstations with real-time multi-device local network synchronization.
 
 ---
 
